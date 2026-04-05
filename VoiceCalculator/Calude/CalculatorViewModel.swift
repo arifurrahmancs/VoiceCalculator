@@ -56,30 +56,15 @@ class CalculatorViewModel: ObservableObject {
     @Published var audioLevel: Float = 0.0
     @Published var statusMessage: String = "Tap 'Listen' to start"
 
-    // MARK: Private
-    private var speechRecognizer: SFSpeechRecognizer?
-    private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
-    private var recognitionTask: SFSpeechRecognitionTask?
-    private let audioEngine = AVAudioEngine()
-    private var audioLevelTimer: Timer?
-
+    let audioProcessor = AudioProcessor()
+    
     init() {
-        setupSpeechRecognizer()
-        requestPermissions()
-    }
-
-    // MARK: - Setup
-
-    private func setupSpeechRecognizer() {
-        speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
-        speechRecognizer?.defaultTaskHint = .dictation
-    }
-
-    func requestPermissions() {
-        SFSpeechRecognizer.requestAuthorization { [weak self] status in
+        audioProcessor.setupSpeechRecognizer()
+        audioProcessor.requestPermissions(completion: {[weak self] success in
+        
             DispatchQueue.main.async {
-                switch status {
-                case .authorized:
+                switch success {
+                case true:
                     self?.speechPermissionGranted = true
                     self?.statusMessage = "Ready — tap 'Listen'"
                 default:
@@ -88,12 +73,10 @@ class CalculatorViewModel: ObservableObject {
                     self?.statusMessage = "Permission required"
                 }
             }
-        }
-        AVAudioApplication.requestRecordPermission { success in
             
-        }
-
+        })
     }
+
 
     // MARK: - Recording
 
@@ -110,7 +93,30 @@ class CalculatorViewModel: ObservableObject {
         currentResult = ""
 
         do {
-            try startAudioEngine()
+            audioProcessor.recognitionTaskCompletion = {[weak self] result,error in
+                guard let self, let result, error == nil else{
+                    print("Error: \(error!.localizedDescription)")
+                    return
+                }
+                
+                DispatchQueue.main.async {
+                    self.transcribedText = result.bestTranscription.formattedString
+                    self.processTranscription(self.transcribedText)
+                    
+                    print("transcribed text: \(self.transcribedText)")
+                }
+
+            }
+            
+            audioProcessor.audioBufferLevel = {[weak self] level in
+            
+                DispatchQueue.main.async {
+//                    self?.audioLevel = level
+                }
+                
+            }
+            
+            try audioProcessor.startAudioEngine()
             isListening = true
             statusMessage = "Listening…"
         } catch {
@@ -120,66 +126,15 @@ class CalculatorViewModel: ObservableObject {
 
     func stopListening() {
         guard isListening else { return }
-        audioEngine.stop()
-        recognitionRequest?.endAudio()
-        audioLevelTimer?.invalidate()
-        audioLevelTimer = nil
+        
+        audioProcessor.stopListening()
+
         isListening = false
         audioLevel = 0
         statusMessage = transcribedText.isEmpty ? "Ready — tap 'Listen'" : "Processing…"
     }
 
-    private func startAudioEngine() throws {
-        // Cancel any previous task
-        recognitionTask?.cancel()
-        recognitionTask = nil
-
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
-        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
-
-        recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
-        guard let recognitionRequest else { throw CalculatorError.recognitionFailed("Could not create request") }
-        recognitionRequest.shouldReportPartialResults = true
-
-        let inputNode = audioEngine.inputNode
-        recognitionTask = speechRecognizer?.recognitionTask(with: recognitionRequest) { [weak self] result, error in
-            guard let self else { return }
-            Task { @MainActor in
-                if let result {
-                    self.transcribedText = result.bestTranscription.formattedString
-                    if result.isFinal {
-                        self.processTranscription(self.transcribedText)
-                        self.stopListening()
-                    }
-                }
-                if let error {
-                    // Ignore cancellation errors
-                    let nsErr = error as NSError
-                    if nsErr.code != 301 && nsErr.domain != "kAFAssistantErrorDomain" {
-                        self.errorMessage = error.localizedDescription
-                    }
-                    self.stopListening()
-                }
-            }
-        }
-
-        let recordingFormat = inputNode.outputFormat(forBus: 0)
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
-            self?.recognitionRequest?.append(buffer)
-
-            // Compute audio level
-            guard let channelData = buffer.floatChannelData?[0] else { return }
-            let frames = Int(buffer.frameLength)
-            let rms = sqrt((0..<frames).reduce(0.0) { $0 + Double(channelData[$1] * channelData[$1]) } / Double(frames))
-            Task { @MainActor [weak self] in
-                self?.audioLevel = Float(min(rms * 20, 1.0))
-            }
-        }
-
-        audioEngine.prepare()
-        try audioEngine.start()
-    }
+   
 
     // MARK: - Expression Parsing
 

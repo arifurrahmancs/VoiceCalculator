@@ -166,8 +166,8 @@ struct WaveformBar: View {
             .frame(height: height)
             .opacity(isActive ? 0.8 : 0.2)
             .onAppear { animateBar() }
-            .onChange(of: audioLevel) { _ in animateBar() }
-            .onChange(of: isActive) { _ in animateBar() }
+            .onChange(of: audioLevel) { _, _ in animateBar() }
+            .onChange(of: isActive) { _, _ in animateBar() }
     }
 
     private func animateBar() {
@@ -197,3 +197,4 @@ struct WaveformBar: View {
         }
     }
 }
+
