@@ -62,17 +62,46 @@ class AudioProcessor: NSObject {
     }
     
     func stopListening() {
-        guard isListening else { return }
-        audioEngine.stop()
-        recognitionRequest?.endAudio()
+        guard isListening || audioEngine.isRunning else { return }
 
+        // Stop audio engine and remove taps
+        audioEngine.stop()
+        if audioEngine.inputNode.numberOfInputs > 0 {
+            audioEngine.inputNode.removeTap(onBus: 0)
+        }
+        
+        // Deactivate audio session if active
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setActive(false, options: .notifyOthersOnDeactivation)
+        } catch {
+            // Swallow errors during cleanup
+        }
+
+        stopRecognition()
+        
         isListening = false
+    }
+    
+    /// Completely clears the current speech recognition pipeline and audio session.
+    func stopRecognition() {
+
+        // End and nil out the request
+        recognitionRequest?.endAudio()
+        recognitionRequest = nil
+
+        // Cancel and nil out the task
+        recognitionTask?.cancel()
+        recognitionTask = nil
 
     }
     
     func startAudioRecognizer() throws{
+        // Clear any previous recognition state to avoid residual results
+        stopRecognition()
         
         recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
+        
         guard let recognitionRequest else { throw CalculatorError.recognitionFailed("Could not create request") }
         recognitionRequest.shouldReportPartialResults = true
 
@@ -114,6 +143,12 @@ class AudioProcessor: NSObject {
 
         let inputNode = audioEngine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
+        
+        // Ensure no previous tap remains
+        try? AVAudioSession.sharedInstance().setActive(true, options: [])
+        if inputNode.outputFormat(forBus: 0).channelCount > 0 {
+            inputNode.removeTap(onBus: 0)
+        }
         
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
             guard let self else {

@@ -1,8 +1,7 @@
 import Foundation
-import Speech
-import AVFoundation
 import Combine
 import SwiftUI
+import Speech
 
 // MARK: - Data Models
 
@@ -104,7 +103,7 @@ class CalculatorViewModel: ObservableObject {
                     self.transcribedText = result.bestTranscription.formattedString
                     self.processTranscription(self.transcribedText)
                     
-                    print("transcribed text: \(self.transcribedText)")
+//                    print("transcribed text: \(self.transcribedText)")
                 }
 
             }
