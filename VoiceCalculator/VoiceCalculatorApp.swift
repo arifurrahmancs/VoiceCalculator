@@ -4,7 +4,8 @@ import SwiftUI
 struct VoiceCalculatorApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+//            ContentView()
+            NewContentView()
         }
     }
 }

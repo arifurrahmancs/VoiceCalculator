@@ -54,6 +54,33 @@ class CalculatorViewModel: ObservableObject {
     @Published var speechPermissionGranted: Bool = false
     @Published var audioLevel: Float = 0.0
     @Published var statusMessage: String = "Tap 'Listen' to start"
+    @Published var selectedTab: ContentView.Tab = .listen{
+        didSet{
+            
+            switch selectedTab {
+            case .listen:
+                
+                if isListening {
+                    stopListening()
+                } else {
+                    startListening()
+                }
+                
+            case .read:
+                break
+            case .clear:
+                break
+
+            case .delete:
+                break
+
+            case .equals:
+                break
+
+            }
+            
+        }
+    }
 
     let audioProcessor = AudioProcessor()
     let evaluator = Evaluator()
@@ -76,7 +103,6 @@ class CalculatorViewModel: ObservableObject {
             
         })
     }
-
 
     // MARK: - Recording
 
