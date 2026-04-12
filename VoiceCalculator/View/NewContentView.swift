@@ -16,10 +16,8 @@ struct NewContentView: View {
             VStack {
                 // Display
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("3 × 12,899 =")
-                        .font(.title2)
-                        .foregroundStyle(.secondary)
-                    Text("38,697")
+
+                    Text(calculatorVM.formattedTotal)
                         .font(.system(size: 80, weight: .light))
                         .foregroundStyle(.white)
                 }

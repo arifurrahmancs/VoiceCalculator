@@ -18,7 +18,7 @@ struct EntryTableView: View {
                     .font(.system(size: 12))
                     .foregroundColor(.white.opacity(0.3))
                 Text("Swipe left to delete an entry")
-                    .font(.system(size: 12, design: .monospaced))
+                    .font(.system(size: 12, design: .default))
                     .foregroundColor(.white.opacity(0.3))
                 Spacer()
             }
@@ -53,12 +53,12 @@ struct EntryTableView: View {
                 // Mini total
                 HStack {
                     Text("TOTAL")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(.system(size: 10, weight: .bold, design: .default))
                         .foregroundColor(.white.opacity(0.3))
                         .kerning(2)
                     Spacer()
                     Text(calculatorVM.formattedTotal)
-                        .font(.system(size: 20, weight: .thin, design: .monospaced))
+                        .font(.system(size: 20, weight: .thin, design: .default))
                         .foregroundColor(Color(hex: "5A9FFF"))
                 }
                 .padding(.horizontal, 20)

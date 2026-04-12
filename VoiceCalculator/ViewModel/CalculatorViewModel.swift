@@ -120,14 +120,16 @@ class CalculatorViewModel: ObservableObject {
 
         do {
             audioProcessor.recognitionTaskCompletion = {[weak self] result,error in
+                
                 guard let self, let result, error == nil else{
                     print("Error: \(error!.localizedDescription)")
                     return
                 }
                 
                 DispatchQueue.main.async {
-                    self.transcribedText = result.bestTranscription.formattedString
-                    self.processTranscription(self.transcribedText)
+                    
+                    self.transcribedText = result.fullText
+                    self.processTranscription(result.fullText)
                     
 //                    print("transcribed text: \(self.transcribedText)")
                 }

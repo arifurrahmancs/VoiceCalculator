@@ -17,8 +17,9 @@ class AudioProcessor: NSObject {
     private let audioEngine = AVAudioEngine()
     
     var isListening: Bool = false
-
-    var recognitionTaskCompletion: ((SFSpeechRecognitionResult?,Error?) -> Void)?
+    typealias RecognizedText = (fullText: String,newText: String)
+    
+    var recognitionTaskCompletion: ((RecognizedText?,Error?) -> Void)?
     var audioBufferLevel: ((_ level: Float)-> Void)?
     // MARK: - Setup
 
@@ -96,6 +97,8 @@ class AudioProcessor: NSObject {
 
     }
     
+    var lastSegmentCount = 0
+    
     func startAudioRecognizer() throws{
         // Clear any previous recognition state to avoid residual results
         stopRecognition()
@@ -108,26 +111,43 @@ class AudioProcessor: NSObject {
         recognitionTask = speechRecognizer?.recognitionTask(with: recognitionRequest) { [weak self] result, error in
             guard let self else { return }
 
-            if let result {
-                print("transcribed: \(result.bestTranscription.formattedString)")
-                recognitionTaskCompletion?(result,error)
-                
-                if result.isFinal {
+            guard let result = result else {
+                if let error {
+                    // Ignore cancellation errors
+                    let nsErr = error as NSError
+                    if nsErr.code != 301 && nsErr.domain != "kAFAssistantErrorDomain" {
+    //                        self.errorMessage = error.localizedDescription
+                    }
                     self.stopListening()
-                }
-            }
-            if let error {
-                // Ignore cancellation errors
-                let nsErr = error as NSError
-                if nsErr.code != 301 && nsErr.domain != "kAFAssistantErrorDomain" {
-//                        self.errorMessage = error.localizedDescription
-                }
-                self.stopListening()
-                recognitionTaskCompletion?(result,error)
+                    recognitionTaskCompletion?(nil,error)
 
+                }
+                return
+            }
+
+            let segments = result.bestTranscription.segments
+
+            if segments.count > lastSegmentCount {
+                let newSegments = segments[lastSegmentCount...]
+                let newText = newSegments.map { $0.substring }.joined(separator: " ")
+                
+                recognitionTaskCompletion?((result.bestTranscription.formattedString, newText),error)
+
+                print("full text:", result.bestTranscription.formattedString)
+                print("New text:", newText)
+            }
+
+            for i in lastSegmentCount..<segments.count {
+                print("segment \(i):: \(segments[i].substring)")
             }
             
+            lastSegmentCount = segments.count
             
+            
+            if result.isFinal {
+                self.stopListening()
+            }
+
         }
         
     }
