@@ -9,20 +9,20 @@
 import Foundation
 import UIKit
 
-typealias ExpressionList = [String]
+typealias CalExpressionList = [String]
 
-enum ExpressionType {
+enum CalExpressionType {
 case Live,History
 }
 
-extension ExpressionList {
-    static var defaultList: ExpressionList { ["0"] }
+extension CalExpressionList {
+    static var defaultList: CalExpressionList { ["0"] }
     
     func toExpressionString() -> String {
         var expressionString = ""
         
         for element in self {
-            if let function = Function.from(rawValue: String(element)) {
+            if let function = CalFunction.from(rawValue: String(element)) {
                 switch function {
                 case .middle(.add), .middle(.subtract):
                     expressionString += " " + element + " "
@@ -50,7 +50,7 @@ extension ExpressionList {
         
         for (index,element) in self.enumerated() {
 
-            if let function = Function.from(rawValue: String(element)) {
+            if let function = CalFunction.from(rawValue: String(element)) {
                 
                 var newString : NSAttributedString
                 

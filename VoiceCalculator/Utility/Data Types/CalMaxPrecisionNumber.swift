@@ -11,6 +11,6 @@ import Foundation
 #if !os(Windows) && (arch(i386) || arch(x86_64))
     typealias MaxPrecisionNumber = Float80
 #else
-    typealias MaxPrecisionNumber = Double
+    typealias CalMaxPrecisionNumber = Double
 #endif
 

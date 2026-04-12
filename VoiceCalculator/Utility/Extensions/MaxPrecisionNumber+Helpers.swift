@@ -8,13 +8,13 @@
 
 import Foundation
 
-enum MaxDisplayLength: Int {
+enum CalMaxDisplayLength: Int {
     case buttonDisplay = 8
     case fullDisplay = 12
     case highestLimit = 20
 }
 
-extension MaxPrecisionNumber {
+extension CalMaxPrecisionNumber {
     // TODO: isWhole is basically useless if the value is so great that the precision loses the decimal places
     func isWhole() -> Bool {
         self.remainder(dividingBy: 1) == 0 || self.isInfinite
@@ -31,7 +31,7 @@ extension MaxPrecisionNumber {
     
     
     // Forces the displayed number to be the appropriate character length depending on the display type
-    func toSimpleNumericString(for displayLimit: MaxDisplayLength = .highestLimit) -> String {
+    func toSimpleNumericString(for displayLimit: CalMaxDisplayLength = .highestLimit) -> String {
         guard !self.isNaN else {
             return String("NaN")
         }

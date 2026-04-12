@@ -25,7 +25,7 @@ let MAX_DIGIT_NUMBER = 12
 let MAX_HOSTORY_COUNT = 100
 let SCREEN_SIZE = UIScreen.main.bounds.size
 
-func storeHistories(_ histories: [ExpressionList]) -> Void {
+func storeHistories(_ histories: [CalExpressionList]) -> Void {
     
     do {
         let data = try NSKeyedArchiver.archivedData(withRootObject: histories, requiringSecureCoding: false)
@@ -37,14 +37,14 @@ func storeHistories(_ histories: [ExpressionList]) -> Void {
     
 }
 
-func loadHistoryExpressionList() -> [ExpressionList] {
+func loadHistoryExpressionList() -> [CalExpressionList] {
     
     guard let retrievedData = GROUP_USERDEFAULTS.data(forKey: HISTORY_EQUATIONS) else {
         return []
     }
        
     do {
-        let histories = try NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(retrievedData) as? [ExpressionList]
+        let histories = try NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(retrievedData) as? [CalExpressionList]
         return histories ?? []
     } catch {
         print("Failed to decode history \(error.localizedDescription)")

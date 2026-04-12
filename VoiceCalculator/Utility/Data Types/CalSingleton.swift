@@ -9,6 +9,6 @@
 import Foundation
 
 @MainActor
-protocol Singleton {
+protocol CalSingleton {
     static var shared: Self { get }
 }

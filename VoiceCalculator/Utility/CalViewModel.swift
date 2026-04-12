@@ -32,7 +32,7 @@ enum Mode {
 }
 
 typealias ButtonMappings = [CalButton : CalButton]
-typealias VariableValueDict = [Variable : MaxPrecisionNumber]
+typealias VariableValueDict = [CalVariable : CalMaxPrecisionNumber]
 
 final class CalViewModel : NSObject {
     enum ExpressionState: Equatable {
@@ -64,12 +64,12 @@ final class CalViewModel : NSObject {
     var expressionAttributedString: NSMutableAttributedString{
         return expressionElements.toExpressionAttributedString(fontSize: 50)
     }
-    var displayedValue: MaxPrecisionNumber = 0{
+    var displayedValue: CalMaxPrecisionNumber = 0{
         didSet{
             displayedValueDidChanged?()
         }
     }
-    var variableValueDict: VariableValueDict = Variable.defaultVariableValueDict{
+    var variableValueDict: VariableValueDict = CalVariable.defaultVariableValueDict{
         didSet{
             variableValueDictDidChanged?()
         }
@@ -164,7 +164,7 @@ final class CalViewModel : NSObject {
                     ]
                     
                     for digit in lastNumber{
-                        if let digit = Digit(rawValue: String(digit)){
+                        if let digit = CalDigit(rawValue: String(digit)){
                             buttonPresses.append(.digit(digit))
                         }
                     }
@@ -214,7 +214,7 @@ final class CalViewModel : NSObject {
                     variableValueDict[.memory] = valueStack.peek() ?? currentValue
                     expressionElements = expressionElements + []
                 case .degree:
-                    ArithmeticExpression.isDegreeSelected.toggle()
+                    CalArithmeticExpression.isDegreeSelected.toggle()
                 }
             default:
                 modifiedButtonPressed = buttonPressed
@@ -230,8 +230,8 @@ final class CalViewModel : NSObject {
 
     private let generator = CalGenerator()
 
-    private var valueStack: Stack<MaxPrecisionNumber> = Stack(from: [0])
-    private var currentValue: MaxPrecisionNumber = 0 {
+    private var valueStack: Stack<CalMaxPrecisionNumber> = Stack(from: [0])
+    private var currentValue: CalMaxPrecisionNumber = 0 {
         didSet {
             displayedValue = valueStack.peek() ?? currentValue
         }
@@ -241,15 +241,15 @@ final class CalViewModel : NSObject {
         return lastMappedElements != .defaultList && expressionElements != .defaultList
     }
     
-    private var lastMappedElements: ExpressionList = .defaultList
-    private(set) var expressionElements: ExpressionList = .defaultList {
+    private var lastMappedElements: CalExpressionList = .defaultList
+    private(set) var expressionElements: CalExpressionList = .defaultList {
         didSet {
             guard !expressionElements.isEmpty else { return }
 
             expressionText = expressionElements.toExpressionString()
 
             var mappedElements: [String] = expressionElements.map({ element in
-                switch Variable(rawValue: element) {
+                switch CalVariable(rawValue: element) {
                 case .some(let variable):
                     return String(variableValueDict[variable, default: 0])
                 case .none:
@@ -260,11 +260,11 @@ final class CalViewModel : NSObject {
             // Soft balance the parentheses so that users can preview the current value
             mappedElements += Array(repeating: CalButton.parenthesis(.close).rawValue, count: parenBalance)
 
-            let nextValue: MaxPrecisionNumber = {
+            let nextValue: CalMaxPrecisionNumber = {
                 do {
                     textDisplayHint = nil
                     return try generator.startGenerator(with: mappedElements).value.evaluate()
-                } catch ArithmeticExpression.ExpressionError.nan(let hint) {
+                } catch CalArithmeticExpression.ExpressionError.nan(let hint) {
                     textDisplayHint = hint
                 } catch let error {
                     print(error.localizedDescription)
@@ -285,7 +285,7 @@ final class CalViewModel : NSObject {
             }
 
             if mappedExpressionString == "0" {
-                valueStack = Stack<MaxPrecisionNumber>(from: [0])
+                valueStack = Stack<CalMaxPrecisionNumber>(from: [0])
             } else if !currentValue.isNaN && mappedExpressionString.count < lastMappedExpressionString.count {
                 valueStack.pop()
             } else if !nextValue.isNaN && mappedExpressionString.count >= lastMappedExpressionString.count && mappedExpressionString != lastMappedExpressionString {
@@ -375,7 +375,7 @@ extension CalViewModel {
         
         expressionElements = [resultString]
         
-        valueStack = Stack<MaxPrecisionNumber>(from: [0])
+        valueStack = Stack<CalMaxPrecisionNumber>(from: [0])
 
         var number = ""
         for digit in resultString{
@@ -760,7 +760,7 @@ extension CalButton {
 
 // MARK: - Variable Extension
 
-extension Variable {
+extension CalVariable {
     static var defaultVariableValueDict: VariableValueDict {
         var variableValueDict: VariableValueDict = [:]
 

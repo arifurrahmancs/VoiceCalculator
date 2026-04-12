@@ -8,7 +8,7 @@
 
 import Foundation
 
-indirect enum ArithmeticExpression: Equatable {
+indirect enum CalArithmeticExpression: Equatable {
     static var isDegreeSelected = true
     enum ExpressionError: Error, Equatable {
         case invalidExpression
@@ -18,12 +18,12 @@ indirect enum ArithmeticExpression: Equatable {
         static var incompleteExpression: Self { .nan("Incomplete Expression") }
         static var undefinedExpression: Self { .nan("Undefined Expression") }
 
-        static func undefined(function: Function) -> Self {
+        static func undefined(function: CalFunction) -> Self {
             .nan("Undefined \(function.action)")
         }
 
-        static func undefined(from expression: ArithmeticExpression) -> Self? {
-            if case ArithmeticExpression.number = expression {
+        static func undefined(from expression: CalArithmeticExpression) -> Self? {
+            if case CalArithmeticExpression.number = expression {
                 return nil
             }
 
@@ -35,42 +35,42 @@ indirect enum ArithmeticExpression: Equatable {
         }
     }
 
-    case number(MaxPrecisionNumber)
-    case negation(ArithmeticExpression)
-    case squareRoot(ArithmeticExpression)
-    case sinFunc(ArithmeticExpression)
-    case cosFunc(ArithmeticExpression)
-    case tanFunc(ArithmeticExpression)
-    case sinhFunc(ArithmeticExpression)
-    case coshFunc(ArithmeticExpression)
-    case tanhFunc(ArithmeticExpression)
-    case logxFunc(ArithmeticExpression)
-    case log2Func(ArithmeticExpression)
-    case lnFunc(ArithmeticExpression)
+    case number(CalMaxPrecisionNumber)
+    case negation(CalArithmeticExpression)
+    case squareRoot(CalArithmeticExpression)
+    case sinFunc(CalArithmeticExpression)
+    case cosFunc(CalArithmeticExpression)
+    case tanFunc(CalArithmeticExpression)
+    case sinhFunc(CalArithmeticExpression)
+    case coshFunc(CalArithmeticExpression)
+    case tanhFunc(CalArithmeticExpression)
+    case logxFunc(CalArithmeticExpression)
+    case log2Func(CalArithmeticExpression)
+    case lnFunc(CalArithmeticExpression)
 
-    case inverse(ArithmeticExpression)
-    case absoluteValue(ArithmeticExpression)
-    case summation(ArithmeticExpression)
-    case addition(ArithmeticExpression, ArithmeticExpression)
-    case subtraction(ArithmeticExpression, ArithmeticExpression)
-    case modulo(ArithmeticExpression, ArithmeticExpression)
-    case multiplication(ArithmeticExpression, ArithmeticExpression)
-    case division(ArithmeticExpression, ArithmeticExpression)
-    case exponentiation(ArithmeticExpression, ArithmeticExpression)
-    case root(ArithmeticExpression, ArithmeticExpression)
-    case dExponent(ArithmeticExpression, ArithmeticExpression)
-    case square(ArithmeticExpression)
-    case qube(ArithmeticExpression)
-    case factorial(ArithmeticExpression)
-    case percent(ArithmeticExpression)
+    case inverse(CalArithmeticExpression)
+    case absoluteValue(CalArithmeticExpression)
+    case summation(CalArithmeticExpression)
+    case addition(CalArithmeticExpression, CalArithmeticExpression)
+    case subtraction(CalArithmeticExpression, CalArithmeticExpression)
+    case modulo(CalArithmeticExpression, CalArithmeticExpression)
+    case multiplication(CalArithmeticExpression, CalArithmeticExpression)
+    case division(CalArithmeticExpression, CalArithmeticExpression)
+    case exponentiation(CalArithmeticExpression, CalArithmeticExpression)
+    case root(CalArithmeticExpression, CalArithmeticExpression)
+    case dExponent(CalArithmeticExpression, CalArithmeticExpression)
+    case square(CalArithmeticExpression)
+    case qube(CalArithmeticExpression)
+    case factorial(CalArithmeticExpression)
+    case percent(CalArithmeticExpression)
     case empty
     case error(ExpressionError)
 
     static func from(
-        function: Function,
-        leftValue: ArithmeticExpression = .empty,
-        rightValue: ArithmeticExpression = .empty
-    ) -> ArithmeticExpression {
+        function: CalFunction,
+        leftValue: CalArithmeticExpression = .empty,
+        rightValue: CalArithmeticExpression = .empty
+    ) -> CalArithmeticExpression {
         switch function {
         case .left(let leftHandFunction):
             switch leftHandFunction {
@@ -130,7 +130,7 @@ indirect enum ArithmeticExpression: Equatable {
         }
     }
 
-    func evaluate() throws -> MaxPrecisionNumber {
+    func evaluate() throws -> CalMaxPrecisionNumber {
         let result = try {
             switch self {
             case .number(let value):
@@ -140,7 +140,7 @@ indirect enum ArithmeticExpression: Equatable {
             case .squareRoot(let base):
                 return try sqrt(base.evaluate())
             case .inverse(let expression):
-                return try ArithmeticExpression.division(ArithmeticExpression.number(1.0), expression).evaluate()
+                return try CalArithmeticExpression.division(CalArithmeticExpression.number(1.0), expression).evaluate()
             case .absoluteValue(let expression):
                 return try abs(expression.evaluate())
             case .summation(let expression):
@@ -176,13 +176,13 @@ indirect enum ArithmeticExpression: Equatable {
                 let sign = ((1 / exponentValue).isWhole() && !(1 / exponentValue).isEven()) ? baseValue.getSign() : 1
                 return sign * pow(sign * baseValue, exponentValue)
             case .root(let root, let base):
-                return try ArithmeticExpression.exponentiation(base, .inverse(root)).evaluate()
+                return try CalArithmeticExpression.exponentiation(base, .inverse(root)).evaluate()
             case .dExponent(let left, let right):
-                return try left.evaluate() * ArithmeticExpression.exponentiation(.number(10), right).evaluate()
+                return try left.evaluate() * CalArithmeticExpression.exponentiation(.number(10), right).evaluate()
             case .square(let base):
-                return try ArithmeticExpression.exponentiation(base, .number(2)).evaluate()
+                return try CalArithmeticExpression.exponentiation(base, .number(2)).evaluate()
             case .qube(let base):
-                return try ArithmeticExpression.exponentiation(base, .number(3)).evaluate()
+                return try CalArithmeticExpression.exponentiation(base, .number(3)).evaluate()
             case .factorial(let expression):
                 let value = try expression.evaluate()
 
@@ -190,11 +190,11 @@ indirect enum ArithmeticExpression: Equatable {
                     return .nan
                 }
 
-                guard abs(value) < MaxPrecisionNumber(Int.max) else {
+                guard abs(value) < CalMaxPrecisionNumber(Int.max) else {
                     return value.getSign() * .infinity
                 }
 
-                var result: MaxPrecisionNumber = 1
+                var result: CalMaxPrecisionNumber = 1
                 let intValue = Int(value)
                 let sign = intValue < 0 ? -1 : 1
                 let upper = sign * max(abs(sign < 0 ? sign : intValue), 1)
@@ -205,7 +205,7 @@ indirect enum ArithmeticExpression: Equatable {
                         break
                     }
 
-                    result *= MaxPrecisionNumber(i)
+                    result *= CalMaxPrecisionNumber(i)
                 }
 
                 return result
@@ -216,11 +216,11 @@ indirect enum ArithmeticExpression: Equatable {
             case .error(let error):
                 throw error
             case .sinFunc(let value):
-                return try sin(ArithmeticExpression.isDegreeSelected ?   value.evaluate() : value.evaluate() * .pi / 180)
+                return try sin(CalArithmeticExpression.isDegreeSelected ?   value.evaluate() : value.evaluate() * .pi / 180)
             case .cosFunc(let value):
-                return try cos(ArithmeticExpression.isDegreeSelected ? value.evaluate() : value.evaluate() * .pi / 180)
+                return try cos(CalArithmeticExpression.isDegreeSelected ? value.evaluate() : value.evaluate() * .pi / 180)
             case .tanFunc(let value):
-                return try tan(ArithmeticExpression.isDegreeSelected ?  value.evaluate() : value.evaluate() * .pi / 180)
+                return try tan(CalArithmeticExpression.isDegreeSelected ?  value.evaluate() : value.evaluate() * .pi / 180)
             case .sinhFunc(let value):
                 return try sinh(value.evaluate())
             case .coshFunc(let value):
@@ -243,7 +243,7 @@ indirect enum ArithmeticExpression: Equatable {
         return result
     }
 
-    func toFunction() -> Function? {
+    func toFunction() -> CalFunction? {
         switch self {
         case .negation:
             .left(.negate)
@@ -299,7 +299,7 @@ indirect enum ArithmeticExpression: Equatable {
     }
 }
 
-private extension Function {
+private extension CalFunction {
     var action: String {
         switch self {
         case .left(let left):

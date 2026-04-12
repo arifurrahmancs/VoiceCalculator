@@ -8,7 +8,7 @@
 
 import Foundation
 
-enum Digit: String, CaseIterable {
+enum CalDigit: String, CaseIterable {
     case zero = "0"
     case one = "1"
     case two = "2"
@@ -22,7 +22,7 @@ enum Digit: String, CaseIterable {
 
 }
 
-enum SignNumber: String, CaseIterable {
+enum CalSignNumber: String, CaseIterable {
 case pi = "π",epsilon = "e"
     var value: Double{
         if self == .pi{
@@ -34,16 +34,16 @@ case pi = "π",epsilon = "e"
     }
 }
 
-enum Modifier: String, CaseIterable {
+enum CalModifier: String, CaseIterable {
     case decimal = "."
 }
 
-enum Parenthesis: String, CaseIterable {
+enum CalParenthesis: String, CaseIterable {
     case open = "("
     case close = ")"
 }
 
-enum Left: String, CaseIterable {
+enum CalLeft: String, CaseIterable {
     case negate = "-"
     case sqrt = "√"
     case abs = "~"
@@ -91,7 +91,7 @@ enum Left: String, CaseIterable {
     }
 }
 
-enum Middle: String, CaseIterable {
+enum CalMiddle: String, CaseIterable {
     case add = "+"
     case subtract = "–"
     case modulo = "%%"
@@ -113,7 +113,7 @@ enum Middle: String, CaseIterable {
     }
 }
 
-enum Right: String, CaseIterable {
+enum CalRight: String, CaseIterable {
     case factorial = "!"
     case percent = "%"
     var buttonDisplayValue: String {
@@ -129,17 +129,17 @@ enum Right: String, CaseIterable {
     }
 }
 
-enum Function: Equatable {
-    case left(Left)
-    case middle(Middle)
-    case right(Right)
+enum CalFunction: Equatable {
+    case left(CalLeft)
+    case middle(CalMiddle)
+    case right(CalRight)
     
-    static var allCases: [Function] {
-        var functions: [Function] = []
+    static var allCases: [CalFunction] {
+        var functions: [CalFunction] = []
         
-        functions += Left.allCases.map({ Function.left($0) })
-        functions += Middle.allCases.map({ Function.middle($0) })
-        functions += Right.allCases.map({ Function.right($0) })
+        functions += CalLeft.allCases.map({ CalFunction.left($0) })
+        functions += CalMiddle.allCases.map({ CalFunction.middle($0) })
+        functions += CalRight.allCases.map({ CalFunction.right($0) })
         
         return functions
     }
@@ -236,12 +236,12 @@ enum Function: Equatable {
         }
     }
     
-    static func from(rawValue: String) -> Function? {
-        if let left = Left(rawValue: rawValue) {
+    static func from(rawValue: String) -> CalFunction? {
+        if let left = CalLeft(rawValue: rawValue) {
             .left(left)
-        } else if let middle = Middle(rawValue: rawValue) {
+        } else if let middle = CalMiddle(rawValue: rawValue) {
             .middle(middle)
-        } else if let right = Right(rawValue: rawValue) {
+        } else if let right = CalRight(rawValue: rawValue) {
             .right(right)
         } else {
             nil
@@ -249,12 +249,12 @@ enum Function: Equatable {
     }
 }
 
-enum Variable: String, CaseIterable {
+enum CalVariable: String, CaseIterable {
     case answer = "ANS"
     case memory = "MEM"
 }
 
-enum Convenience: String, CaseIterable {
+enum CalConvenience: String, CaseIterable {
     case square = "^2"
     case qube = "^3"
     case fraction = "1/x"
@@ -265,7 +265,7 @@ enum Convenience: String, CaseIterable {
 
 }
 
-enum Other: String, CaseIterable {
+enum CalOther: String, CaseIterable {
     case equal = "="
     case degree = "DEG"
     case set = "SET"
@@ -275,26 +275,26 @@ enum Other: String, CaseIterable {
 }
 
 enum CalButton: Equatable {
-    case digit(Digit)
-    case signNumber(SignNumber)
-    case modifier(Modifier)
-    case parenthesis(Parenthesis)
-    case function(Function)
-    case variable(Variable)
-    case convenience(Convenience)
-    case other(Other)
+    case digit(CalDigit)
+    case signNumber(CalSignNumber)
+    case modifier(CalModifier)
+    case parenthesis(CalParenthesis)
+    case function(CalFunction)
+    case variable(CalVariable)
+    case convenience(CalConvenience)
+    case other(CalOther)
     
     static var allCases: [CalButton] {
         var buttons: [CalButton] = []
         
-        buttons += Digit.allCases.map { CalButton.digit($0) }
-        buttons += SignNumber.allCases.map { CalButton.signNumber($0) }
-        buttons += Modifier.allCases.map { CalButton.modifier($0) }
-        buttons += Parenthesis.allCases.map { CalButton.parenthesis($0) }
-        buttons += Function.allCases.map { CalButton.function($0) }
-        buttons += Variable.allCases.map { CalButton.variable($0) }
-        buttons += Convenience.allCases.map { CalButton.convenience($0) }
-        buttons += Other.allCases.map { CalButton.other($0) }
+        buttons += CalDigit.allCases.map { CalButton.digit($0) }
+        buttons += CalSignNumber.allCases.map { CalButton.signNumber($0) }
+        buttons += CalModifier.allCases.map { CalButton.modifier($0) }
+        buttons += CalParenthesis.allCases.map { CalButton.parenthesis($0) }
+        buttons += CalFunction.allCases.map { CalButton.function($0) }
+        buttons += CalVariable.allCases.map { CalButton.variable($0) }
+        buttons += CalConvenience.allCases.map { CalButton.convenience($0) }
+        buttons += CalOther.allCases.map { CalButton.other($0) }
 
         return buttons
     }
@@ -330,21 +330,21 @@ enum CalButton: Equatable {
     }
     
     static func from(rawValue: String) -> CalButton? {
-        if let digit = Digit(rawValue: rawValue) {
+        if let digit = CalDigit(rawValue: rawValue) {
             .digit(digit)
-        } else if let number = SignNumber(rawValue: rawValue) {
+        } else if let number = CalSignNumber(rawValue: rawValue) {
             .signNumber(number)
-        }else if let modifier = Modifier(rawValue: rawValue) {
+        }else if let modifier = CalModifier(rawValue: rawValue) {
             .modifier(modifier)
-        } else if let parenthesis = Parenthesis(rawValue: rawValue) {
+        } else if let parenthesis = CalParenthesis(rawValue: rawValue) {
             .parenthesis(parenthesis)
-        } else if let function = Function.from(rawValue: rawValue) {
+        } else if let function = CalFunction.from(rawValue: rawValue) {
             .function(function)
-        } else if let variable = Variable(rawValue: rawValue) {
+        } else if let variable = CalVariable(rawValue: rawValue) {
             .variable(variable)
-        } else if let convenience = Convenience(rawValue: rawValue) {
+        } else if let convenience = CalConvenience(rawValue: rawValue) {
             .convenience(convenience)
-        } else if let other = Other(rawValue: rawValue) {
+        } else if let other = CalOther(rawValue: rawValue) {
             .other(other)
         } else {
             nil

@@ -14,11 +14,11 @@ extension String {
             return false
         }
         
-        return isVariable() || isDouble() && lastCharacter != Character(Modifier.decimal.rawValue)
+        return isVariable() || isDouble() && lastCharacter != Character(CalModifier.decimal.rawValue)
     }
     
     func isVariable() -> Bool {
-        return Variable.allCases.map({$0.rawValue}).contains(self)
+        return CalVariable.allCases.map({$0.rawValue}).contains(self)
     }
     
     func isNumber() -> Bool {
@@ -26,7 +26,7 @@ extension String {
     }
     
     func isSignNumber() -> Bool {
-        return SignNumber.allCases.map({$0.rawValue}).contains(self)
+        return CalSignNumber.allCases.map({$0.rawValue}).contains(self)
     }
     
     func isDouble() -> Bool {
@@ -38,15 +38,15 @@ extension String {
     }
     
     func isOpenParen() -> Bool {
-        return self == Parenthesis.open.rawValue
+        return self == CalParenthesis.open.rawValue
     }
     
     func isCloseParen() -> Bool {
-        return self == Parenthesis.close.rawValue
+        return self == CalParenthesis.close.rawValue
     }
     
-    func toMaxPrecisionNumber() -> MaxPrecisionNumber {
-        return MaxPrecisionNumber(self) ?? .nan
+    func toMaxPrecisionNumber() -> CalMaxPrecisionNumber {
+        return CalMaxPrecisionNumber(self) ?? .nan
     }
 }
 

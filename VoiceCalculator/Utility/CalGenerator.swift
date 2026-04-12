@@ -8,10 +8,10 @@
 
 import Foundation
 
-typealias GeneratorReturnType = (value: ArithmeticExpression, newElementStack: [String])
+typealias GeneratorReturnType = (value: CalArithmeticExpression, newElementStack: [String])
 
 class CalGenerator {
-    private var previousFunction: Function? = nil {
+    private var previousFunction: CalFunction? = nil {
         didSet {
             guard let function = previousFunction else {
                 return
@@ -26,7 +26,7 @@ class CalGenerator {
     
     // MARK: - State Machine Functions:
     
-    func startGenerator(with elementStack: [String], function: Function? = nil) -> GeneratorReturnType {
+    func startGenerator(with elementStack: [String], function: CalFunction? = nil) -> GeneratorReturnType {
         previousFunction = function
         self.elementStack = elementStack
         return goToStart()
@@ -45,7 +45,7 @@ class CalGenerator {
             return goToRightValue(with: .number(element.toMaxPrecisionNumber()))
         }else if let lastCharacter = element.last,String(lastCharacter).isSignNumber(){
 
-            let signValue = SignNumber(rawValue: String(lastCharacter))?.value ?? 0
+            let signValue = CalSignNumber(rawValue: String(lastCharacter))?.value ?? 0
             let number = element.dropLast()
             if number.isEmpty{
                 return goToRightValue(with: .number(signValue))
@@ -68,7 +68,7 @@ class CalGenerator {
                 case .right:
                     let (leftValue, newElementStack) = CalGenerator().startGenerator(with: elementStack, function: function)
                     elementStack = newElementStack
-                    return goToRightValue(with: ArithmeticExpression.from(function: function, leftValue: leftValue))
+                    return goToRightValue(with: CalArithmeticExpression.from(function: function, leftValue: leftValue))
                 default:
                     break
                 }
@@ -80,7 +80,7 @@ class CalGenerator {
         return goToError(with: .error(.incompleteExpression))
     }
     
-    private func goToRightValue(with expression: ArithmeticExpression) -> GeneratorReturnType {
+    private func goToRightValue(with expression: CalArithmeticExpression) -> GeneratorReturnType {
         let rightValue = expression
         
         if let element = elementStack.popLast(), let button = CalButton.from(rawValue: element) {
@@ -97,7 +97,7 @@ class CalGenerator {
                         break
                     }
                     
-                    return goToRightValue(with: ArithmeticExpression.from(function: function, leftValue: .empty, rightValue: rightValue))
+                    return goToRightValue(with: CalArithmeticExpression.from(function: function, leftValue: .empty, rightValue: rightValue))
                 case .middle:
                     if let previous = previousFunction, rank < function.rank || previous == function && previous.isGreedy {
                         elementStack += [element]
@@ -106,7 +106,7 @@ class CalGenerator {
                     
                     let (leftValue, newElementStack) = rank == function.rank ? goToStart() : CalGenerator().startGenerator(with: elementStack, function: function)
                     elementStack = newElementStack
-                    return goToRightValue(with: ArithmeticExpression.from(function: function, leftValue: leftValue, rightValue: rightValue))
+                    return goToRightValue(with: CalArithmeticExpression.from(function: function, leftValue: leftValue, rightValue: rightValue))
                 default:
                     return goToError(with: .error(.invalidExpression))
                 }
@@ -118,7 +118,7 @@ class CalGenerator {
         return GeneratorReturnType(value: rightValue, newElementStack: elementStack)
     }
     
-    private func goToError(with result: ArithmeticExpression) -> GeneratorReturnType {
+    private func goToError(with result: CalArithmeticExpression) -> GeneratorReturnType {
         return GeneratorReturnType(value: result, newElementStack: [])
     }
 }
