@@ -2,26 +2,26 @@ import SwiftUI
 
 struct BottomTabBar: View {
     @Binding var selectedTab: ContentView.Tab
+    @Binding var isListening: Bool
 
-    private let tabs: [(tab: ContentView.Tab, icon: String, label: String, color: Color)] = [
-        (.clear,  "trash",         "CLEAR",  Color(hex: "FF3B5C")),
-        (.read,   "tablecells",    "READ",   Color(hex: "5A9FFF")),
-        (.listen, "mic.fill",      "LISTEN", Color(hex: "30D158")),
-        (.delete, "minus.circle",  "DELETE", Color(hex: "FF9F0A")),
-        (.equals, "equal",         "EQUALS", Color(hex: "BF5AF2")),
+    private let tabs: [ContentView.Tab] = [
+        .clear,
+        .read,
+        .listen,
+        .delete,
+        .equals
     ]
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs, id: \.label) { item in
                 TabButton(
-                    icon: item.icon,
-                    label: item.label,
-                    accentColor: item.color,
-                    isSelected: selectedTab == item.tab
+                    tab:item,
+                    isSelected: selectedTab == item,
+                    isListening: isListening
                 ) {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        selectedTab = item.tab
+                        selectedTab = item
                     }
                 }
             }
@@ -42,32 +42,31 @@ struct BottomTabBar: View {
 }
 
 struct TabButton: View {
-    let icon: String
-    let label: String
-    let accentColor: Color
+    var tab: ContentView.Tab
     let isSelected: Bool
+    let isListening: Bool
     let action: () -> Void
 
     @State private var pressed = false
-
+    
     var body: some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 ZStack {
                     // Selection background
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(accentColor.opacity(isSelected ? 0.15 : 0))
-                        .frame(width: 44, height: 34)
+                    Circle()
+                        .fill(tab.color.opacity(pressed ? 0.35 : 0.15))
+                        .frame(width: tab == .listen ? 64 : 44, height: tab == .listen ? 64 : 44)
 
-                    Image(systemName: icon)
+                    Image(systemName: tab.icon)
                         .font(.system(size: isSelected ? 22 : 20, weight: isSelected ? .semibold : .regular))
-                        .foregroundColor(isSelected ? accentColor : .white.opacity(0.3))
-                        .shadow(color: isSelected ? accentColor.opacity(0.5) : .clear, radius: 6)
+                        .foregroundColor(isSelected ? tab.color : .white.opacity(0.3))
+                        .shadow(color: isSelected ? tab.color.opacity(0.5) : .clear, radius: 6)
                 }
 
-                Text(label)
-                    .font(.system(size: 9, weight: isSelected ? .bold : .regular, design: .monospaced))
-                    .foregroundColor(isSelected ? accentColor : .white.opacity(0.25))
+                Text( tab == .listen ?(isListening ? "LISTENING" : tab.label) : tab.label)
+                    .font(.system(size: 9, weight: isSelected ? .bold : .regular, design: .default))
+                    .foregroundColor(isSelected ? tab.color : .white.opacity(0.25))
                     .kerning(isSelected ? 0.5 : 0)
             }
             .frame(maxWidth: .infinity)

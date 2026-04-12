@@ -131,16 +131,18 @@ class AudioProcessor: NSObject {
                 let newSegments = segments[lastSegmentCount...]
                 let newText = newSegments.map { $0.substring }.joined(separator: " ")
                 
-                recognitionTaskCompletion?((result.bestTranscription.formattedString, newText),error)
+                let bestTranscription = result.bestTranscription.formattedString
+                
+                recognitionTaskCompletion?((bestTranscription, newText),error)
 
-                print("full text:", result.bestTranscription.formattedString)
+                print("full text:", )
                 print("New text:", newText)
+                
+                for i in lastSegmentCount..<segments.count {
+                    print("segment \(i):: \(segments[i].substring)")
+                }
+                
             }
-
-            for i in lastSegmentCount..<segments.count {
-                print("segment \(i):: \(segments[i].substring)")
-            }
-            
             lastSegmentCount = segments.count
             
             

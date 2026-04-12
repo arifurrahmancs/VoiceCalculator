@@ -5,7 +5,7 @@ struct VoiceCalculatorApp: App {
     var body: some Scene {
         WindowGroup {
 //            ContentView()
-            NewContentView()
+            ContentView()
         }
     }
 }
