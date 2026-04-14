@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct EntryTableView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
 
     var body: some View {
         VStack(spacing: 0) {

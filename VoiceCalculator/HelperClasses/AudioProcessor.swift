@@ -19,7 +19,7 @@ class AudioProcessor: NSObject {
     var isListening: Bool = false
     typealias RecognizedText = (fullText: String,newText: String)
     
-    var recognitionTaskCompletion: ((RecognizedText?,Error?) -> Void)?
+    var recognitionTaskCompletion: ((SFSpeechRecognitionResult?,Error?) -> Void)?
     var audioBufferLevel: ((_ level: Float)-> Void)?
     // MARK: - Setup
 
@@ -133,14 +133,16 @@ class AudioProcessor: NSObject {
                 
                 let bestTranscription = result.bestTranscription.formattedString
                 
-                recognitionTaskCompletion?((bestTranscription, newText),error)
-
-                print("full text:", )
-                print("New text:", newText)
+                recognitionTaskCompletion?(result,error)
                 
                 for i in lastSegmentCount..<segments.count {
-                    print("segment \(i):: \(segments[i].substring)")
+                    let prevSeg = (i > 0 && (i - 1) < segments.count) ? segments[i - 1].substring : ""
+                    print("segment \(i - 1):: \(prevSeg); \(i):: \(segments[i].substring)")
                 }
+                
+                print("New text \(segments.count - lastSegmentCount):", newText)
+                print("full text:", bestTranscription)
+
                 
             }
             lastSegmentCount = segments.count

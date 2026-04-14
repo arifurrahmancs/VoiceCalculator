@@ -61,7 +61,7 @@ struct ContentView: View {
         }
     }
     
-    @StateObject private var calculatorVM = CalculatorViewModel()
+    @StateObject private var calculatorVM = VoiceCalculatorViewModel()
 
     var body: some View {
         NavigationStack {

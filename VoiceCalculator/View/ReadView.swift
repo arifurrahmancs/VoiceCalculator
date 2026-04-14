@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Read Tab (Entries Table)
 
 struct ReadView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
 
     var body: some View {
         VStack(spacing: 0) {

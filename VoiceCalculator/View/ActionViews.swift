@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Clear Tab
 
 struct ClearView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
     @State private var showConfirm = false
     @State private var shakeOffset: CGFloat = 0
 
@@ -128,7 +128,7 @@ struct ClearView: View {
 // MARK: - Delete Tab (per-entry deletion)
 
 struct DeleteView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
 
     var body: some View {
         VStack(spacing: 0) {
@@ -221,7 +221,7 @@ struct DeleteEntryRow: View {
 // MARK: - Equals Tab
 
 struct EqualsView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
     @State private var bounce = false
 
     var body: some View {

@@ -42,8 +42,12 @@ enum CalculatorError: LocalizedError {
 // MARK: - ViewModel
 
 @MainActor
-class CalculatorViewModel: ObservableObject {
+class VoiceCalculatorViewModel: ObservableObject {
 
+    let LOW_CONFIDENT_SEGMENT_NO = 2
+    
+    let calViewModel = CalViewModel()
+    
     // MARK: Published State
     @Published var transcribedText: String = ""
     @Published var currentExpression: String = ""
@@ -86,6 +90,10 @@ class CalculatorViewModel: ObservableObject {
     let evaluator = Evaluator()
     
     init() {
+        
+        calViewModel.expressionTextDidChanged = expressionTextDidChanged
+        calViewModel.displayedValueDidChanged = displayValueDidChanged
+        
         audioProcessor.setupSpeechRecognizer()
         audioProcessor.requestPermissions(completion: {[weak self] success in
         
@@ -104,8 +112,23 @@ class CalculatorViewModel: ObservableObject {
         })
     }
 
-    // MARK: - Recording
+    func expressionTextDidChanged() -> Void {
+        print("\(calViewModel.expressionAttributedString)")
+    }
+    
+    func displayValueDidChanged() -> Void {
+        if !calViewModel.shouldShowResult || !GROUP_USERDEFAULTS.bool(forKey: REAL_TIME_RESULT){
+        }else{
+        }
+        print("\(calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay))")
 
+    }
+
+    
+    // MARK: - Recording
+    private var confidentSegmentNo = 0
+    private var lastSegmentNo = 0
+    
     func startListening() {
         guard !isListening else { return }
         guard speechPermissionGranted else {
@@ -126,10 +149,34 @@ class CalculatorViewModel: ObservableObject {
                     return
                 }
                 
+                (confidentSegmentNo..<lastSegmentNo).forEach { i in
+                    self.calViewModel.buttonPressed = .other(.delete)
+                    self.deleteEntries(at: IndexSet(self.confidentSegmentNo..<self.lastSegmentNo))
+                }
+                
+                let segments = result.bestTranscription.segments
+                
+                for i in confidentSegmentNo..<segments.count {
+                    let text = segments[i].substring
+                    let mathText = evaluator.normalizeText(text)
+                    
+                    if mathText.isEmpty == false{
+                        insert(equation: mathText)
+                        
+                        let ans = calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
+
+                        addEntry(expression: mathText, result: Double(ans) ?? 0)
+                    }
+                }
+                
+                confidentSegmentNo = segments.count - LOW_CONFIDENT_SEGMENT_NO
+                confidentSegmentNo = confidentSegmentNo < 0 ? 0 : confidentSegmentNo
+                lastSegmentNo = segments.count
+                
                 DispatchQueue.main.async {
                     
-                    self.transcribedText = result.fullText
-                    self.processTranscription(result.fullText)
+                    self.transcribedText = result.bestTranscription.formattedString
+//                    self.processTranscription(self.transcribedText)
                     
 //                    print("transcribed text: \(self.transcribedText)")
                 }
@@ -152,6 +199,34 @@ class CalculatorViewModel: ObservableObject {
         }
     }
 
+    func insert(equation: String){
+        
+        var noKey = ""
+        for key in equation{
+            
+            if key == " "{
+                continue
+            }
+            
+            if noKey.isEmpty == false{
+                let tempKey = noKey + String(key)
+                
+                if let button = CalButton.generate(with: tempKey){
+                    calViewModel.buttonPressed = button
+                    noKey = ""
+                    continue
+                }
+            }
+            
+            if let button = CalButton.generate(with: String(key)){
+                calViewModel.buttonPressed = button
+            }else{
+                noKey.append(key)
+            }
+        }
+        
+    }
+    
     func stopListening() {
         guard isListening else { return }
         
@@ -159,6 +234,7 @@ class CalculatorViewModel: ObservableObject {
 
         isListening = false
         audioLevel = 0
+        confidentSegmentNo = 0
         statusMessage = transcribedText.isEmpty ? "Ready — tap 'Listen'" : "Processing…"
     }
 
@@ -211,6 +287,7 @@ class CalculatorViewModel: ObservableObject {
         currentExpression = ""
         currentResult = ""
         errorMessage = nil
+        confidentSegmentNo = 0
         statusMessage = "Cleared — tap 'Listen'"
     }
 

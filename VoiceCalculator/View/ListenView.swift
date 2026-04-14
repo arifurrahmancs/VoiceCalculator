@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Listen Tab
 
 struct ListenView: View {
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
     @State private var pulseScale: CGFloat = 1.0
     @State private var wavePhase: Double = 0
 

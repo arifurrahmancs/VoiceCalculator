@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CalculationView: View {
     
-    @ObservedObject var calculatorVM: CalculatorViewModel
+    @ObservedObject var calculatorVM: VoiceCalculatorViewModel
 
     var body: some View {
         

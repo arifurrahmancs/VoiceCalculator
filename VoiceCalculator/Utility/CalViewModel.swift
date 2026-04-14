@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-enum Status {
+enum CalStatus {
     case zero
     case normal
     case error
@@ -25,14 +25,14 @@ enum Status {
     }
 }
 
-enum Mode {
+enum CalMode {
     case normal
     case alternate
     case full
 }
 
-typealias ButtonMappings = [CalButton : CalButton]
-typealias VariableValueDict = [CalVariable : CalMaxPrecisionNumber]
+typealias CalButtonMappings = [CalButton : CalButton]
+typealias CalVariableValueDict = [CalVariable : CalMaxPrecisionNumber]
 
 final class CalViewModel : NSObject {
     enum ExpressionState: Equatable {
@@ -69,12 +69,12 @@ final class CalViewModel : NSObject {
             displayedValueDidChanged?()
         }
     }
-    var variableValueDict: VariableValueDict = CalVariable.defaultVariableValueDict{
+    var variableValueDict: CalVariableValueDict = CalVariable.defaultVariableValueDict{
         didSet{
             variableValueDictDidChanged?()
         }
     }
-    var textDisplayStatus: Status = .zero{
+    var textDisplayStatus: CalStatus = .zero{
         didSet{
             textDisplayHintDidChanged?()
         }
@@ -84,7 +84,7 @@ final class CalViewModel : NSObject {
             textDisplayHintDidChanged?()
         }
     }
-    var buttonDisplayViewMode: Mode = .normal{
+    var buttonDisplayViewMode: CalMode = .normal{
         didSet{
             buttonDisplayViewModeDidChanged?()
         }
@@ -744,7 +744,7 @@ extension CalViewModel {
 // MARK: - CalButton Extension
 
 extension CalButton {
-    private static var longPressMappings: ButtonMappings {
+    private static var longPressMappings: CalButtonMappings {
         [.other(.delete) : .other(.clear), .other(.equal) : .other(.set)]
     }
 
@@ -761,8 +761,8 @@ extension CalButton {
 // MARK: - Variable Extension
 
 extension CalVariable {
-    static var defaultVariableValueDict: VariableValueDict {
-        var variableValueDict: VariableValueDict = [:]
+    static var defaultVariableValueDict: CalVariableValueDict {
+        var variableValueDict: CalVariableValueDict = [:]
 
         for variable in allCases {
             variableValueDict[variable] = 0

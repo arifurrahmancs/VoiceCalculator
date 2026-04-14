@@ -350,6 +350,38 @@ enum CalButton: Equatable {
             nil
         }
     }
+    
+    
+    static func generate(with key: String) -> CalButton? {
+        
+        if let button = CalDigit(rawValue: String(key)){
+            return .digit(button)
+        }else if let button = CalSignNumber(rawValue: String(key)){
+            return .signNumber(button)
+        }else if let button = CalModifier(rawValue: String(key)){
+            return .modifier(button)
+        }else if let button = CalParenthesis(rawValue: String(key)){
+            return .parenthesis(button)
+        }else if let button = CalSignNumber(rawValue: String(key)){
+            return .signNumber(button)
+        }else if let button = CalLeft(rawValue: String(key)){
+            return .function(.left(button))
+        }else if let button = CalMiddle(rawValue: String(key)){
+            return .function(.middle(button))
+        }else if let button = CalRight(rawValue: String(key)){
+            return .function(.right(button))
+        }else if let button = CalConvenience(rawValue: String(key)){
+            return .convenience(button)
+        }else if let button = CalSignNumber(rawValue: String(key)){
+            return .signNumber(button)
+        }else if let button = CalOther(rawValue: String(key)){
+            return .other(button)
+        }
+        
+        return nil
+        
+    }
+    
 }
 
 extension CalButton: Hashable {
