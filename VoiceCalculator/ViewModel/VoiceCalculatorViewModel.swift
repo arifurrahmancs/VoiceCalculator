@@ -126,9 +126,17 @@ class VoiceCalculatorViewModel: ObservableObject {
 
     
     // MARK: - Recording
-    private var confidentSegmentNo = 0
+    private var currentOperatorSegmentIndex = 0
+    private var lowConfidenceSegmentIndex = 0
+
     private var lastSegmentNo = 0
+    private var lowConfidentSegmentTexts = [String]()
+    private var currentNumber = ""
+    private var currentOperator = ""
     
+    private var removeCountOnNextRecognition = 0
+    private var elementEntryCount = 0
+
     func startListening() {
         guard !isListening else { return }
         guard speechPermissionGranted else {
@@ -149,33 +157,78 @@ class VoiceCalculatorViewModel: ObservableObject {
                     return
                 }
                 
-                (confidentSegmentNo..<lastSegmentNo).forEach { i in
-                    self.calViewModel.buttonPressed = .other(.delete)
-                    self.deleteEntries(at: IndexSet(self.confidentSegmentNo..<self.lastSegmentNo))
+//                for segment in lowConfidentSegmentTexts {
+//                    for text in segment{
+//                        self.calViewModel.buttonPressed = .other(.delete)
+//                    }
+//                }
+//                
+//                (confidentSegmentNo..<lastSegmentNo).forEach { i in
+//                    self.deleteEntries(at: IndexSet(self.confidentSegmentNo..<self.lastSegmentNo))
+//                }
+                
+                for _ in 0..<elementEntryCount{
+                    calViewModel.buttonPressed = .other(.delete)
                 }
                 
                 let segments = result.bestTranscription.segments
+                elementEntryCount = 0
                 
-                for i in confidentSegmentNo..<segments.count {
+                var elementCount = 1
+                var lastDigitElementCount = 0
+                var checked = false
+                
+                for i in (lowConfidenceSegmentIndex)..<segments.count {
+                    
+                    if checked == false, (segments.count - i) <= LOW_CONFIDENT_SEGMENT_NO{
+                        checked = true
+                        if calViewModel.currentExpressionState != .zero{
+                            
+                            elementCount = calViewModel.expressionElements.count
+                            lastDigitElementCount = calViewModel.expressionElements.last?.count ?? 0
+                            
+                        }
+                        
+                    }
+                    
                     let text = segments[i].substring
                     let mathText = evaluator.normalizeText(text)
                     
                     if mathText.isEmpty == false{
-                        insert(equation: mathText)
                         
-                        let ans = calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
+                        for key in mathText{
+                            if let button = CalButton.generate(with: String(key)){
+                                
+                                if case .digit(let number) = button {
+                                    currentNumber += button.rawValue
+                                    calViewModel.buttonPressed = button
+                                }else if case .function(let calFunction) = button {
+                                    calViewModel.buttonPressed = button
+                                    currentOperatorSegmentIndex = i
+                                }
+                                
+                            }
+                        }
 
-                        addEntry(expression: mathText, result: Double(ans) ?? 0)
+                        
+//                        insert(equation: mathText)
+//                        
+//                        let ans = calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
+//                        
+//                        addEntry(expression: mathText, result: Double(ans) ?? 0)
                     }
                 }
                 
-                confidentSegmentNo = segments.count - LOW_CONFIDENT_SEGMENT_NO
-                confidentSegmentNo = confidentSegmentNo < 0 ? 0 : confidentSegmentNo
+                elementEntryCount = calViewModel.expressionElements.count - elementCount
+                elementEntryCount += (calViewModel.expressionElements.last?.count ?? 0) - lastDigitElementCount
+                lowConfidenceSegmentIndex = segments.count - LOW_CONFIDENT_SEGMENT_NO
+                lowConfidenceSegmentIndex = lowConfidenceSegmentIndex < 0 ? 0 : lowConfidenceSegmentIndex
                 lastSegmentNo = segments.count
-                
+                print("lowConfidenceSegmentIndex: \(lowConfidenceSegmentIndex) elementEntryCount: \(elementEntryCount)")
+
                 DispatchQueue.main.async {
                     
-                    self.transcribedText = result.bestTranscription.formattedString
+                    self.transcribedText = self.calViewModel.expressionText
 //                    self.processTranscription(self.transcribedText)
                     
 //                    print("transcribed text: \(self.transcribedText)")
@@ -234,7 +287,6 @@ class VoiceCalculatorViewModel: ObservableObject {
 
         isListening = false
         audioLevel = 0
-        confidentSegmentNo = 0
         statusMessage = transcribedText.isEmpty ? "Ready — tap 'Listen'" : "Processing…"
     }
 
@@ -287,7 +339,6 @@ class VoiceCalculatorViewModel: ObservableObject {
         currentExpression = ""
         currentResult = ""
         errorMessage = nil
-        confidentSegmentNo = 0
         statusMessage = "Cleared — tap 'Listen'"
     }
 
@@ -302,7 +353,9 @@ class VoiceCalculatorViewModel: ObservableObject {
     }
 
     var formattedTotal: String {
-        formatNumber(total)
+//        formatNumber(total)
+        let ans = calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
+        return ans
     }
 
     private func formatNumber(_ n: Double) -> String {
