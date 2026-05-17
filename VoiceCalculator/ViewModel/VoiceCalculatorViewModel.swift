@@ -126,13 +126,6 @@ class VoiceCalculatorViewModel: ObservableObject {
 
     
     // MARK: - Recording
-    private var currentOperatorSegmentIndex = 0
-    private var lowConfidenceSegmentIndex = 0
-
-    private var currentNumber = ""
-    private var currentOperator = ""
-    
-    private var elementEntryCount = 0
 
     func startListening() {
         guard !isListening else { return }
@@ -154,74 +147,27 @@ class VoiceCalculatorViewModel: ObservableObject {
                     return
                 }
                 
-                for _ in 0..<elementEntryCount{
-                    calViewModel.buttonPressed = .other(.delete)
-                }
+                calViewModel.goToZero()
                 
                 let segments = result.bestTranscription.segments
-                elementEntryCount = 0
-                
-                var elementCount = 1
-                var lastDigitElementCount = 0
-                var checked = false
-                
-                for i in (lowConfidenceSegmentIndex)..<segments.count {
-                    
-                    if checked == false, (segments.count - i) <= LOW_CONFIDENT_SEGMENT_NO{
-                        checked = true
-                        if calViewModel.currentExpressionState != .zero{
-                            
-                            elementCount = calViewModel.expressionElements.count
-                            lastDigitElementCount = calViewModel.expressionElements.last?.count ?? 0
-                            
-                        }
-                        
-                    }
-                    
-                    let text = segments[i].substring
+
+                for segment in segments {
+                    let text = segment.substring
                     let mathText = evaluator.normalizeText(text)
                     
                     if mathText.isEmpty == false{
                         
                         for key in mathText{
                             if let button = CalButton.generate(with: String(key)){
-                                
-                                if case .digit(let number) = button {
-                                    currentNumber += button.rawValue
-                                    calViewModel.buttonPressed = button
-                                }else if case .function(let calFunction) = button {
-                                    calViewModel.buttonPressed = button
-                                    currentOperatorSegmentIndex = i
-                                }
-                                
+                                calViewModel.buttonPressed = button
                             }
                         }
-
-                        
-//                        insert(equation: mathText)
-//                        
-//                        let ans = calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
-//                        
-//                        addEntry(expression: mathText, result: Double(ans) ?? 0)
                     }
                 }
                 
-                elementEntryCount = calViewModel.expressionElements.count - elementCount
-                elementEntryCount += (calViewModel.expressionElements.last?.count ?? 0) - lastDigitElementCount
-                elementEntryCount = elementEntryCount < 0 ? 0 : elementEntryCount
-                
-                lowConfidenceSegmentIndex = segments.count - LOW_CONFIDENT_SEGMENT_NO
-                lowConfidenceSegmentIndex = lowConfidenceSegmentIndex < 0 ? 0 : lowConfidenceSegmentIndex
-                
-                print("lowConfidenceSegmentIndex: \(lowConfidenceSegmentIndex) elementEntryCount: \(elementEntryCount)")
-
                 DispatchQueue.main.async {
-                    
                     self.transcribedText = self.calViewModel.expressionText
                     self.currentResult = self.calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
-//                    self.processTranscription(self.transcribedText)
-                    
-//                    print("transcribed text: \(self.transcribedText)")
                 }
 
             }

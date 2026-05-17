@@ -32,7 +32,7 @@ class Evaluator: NSObject {
         // Operators
         let opMap: [(String, String)] = [
             ("plus", "+"), ("add", "+"), ("and", "+"),
-            ("minus", "-"), ("subtract", "-"), ("take away", "-"),("less", "-"),
+            ("minus", "–"), ("subtract", "–"), ("take away", "–"),("less", "–"),("-", "–"),
             ("times", "*"),("into", "*"), ("multiplied by", "*"), ("multiply", "*"), ("x", "*"),
             ("divided by", "/"), ("divide by", "/"), ("over", "/"), ("divide", "/"),("divided", "/"),
             ("modulo", "%"), ("mod", "%"), ("percent", "%"),
@@ -46,7 +46,7 @@ class Evaluator: NSObject {
         t = t.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
         
         // Remove stray non-math characters
-        t = t.components(separatedBy: CharacterSet(charactersIn: "0123456789+-*/.% ").inverted).joined()
+        //t = t.components(separatedBy: CharacterSet(charactersIn: "0123456789+-*/.% ").inverted).joined()
         t = t.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
         
         return t
