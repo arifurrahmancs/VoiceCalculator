@@ -69,7 +69,7 @@ struct ContentView: View {
                 // Display
                 VStack(alignment: .trailing, spacing: 4) {
 
-                    Text(calculatorVM.formattedTotal)
+                    Text(calculatorVM.transcribedText)
                         .font(.system(size: 80, weight: .light))
                         .foregroundStyle(.white)
                 }

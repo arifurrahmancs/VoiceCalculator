@@ -129,12 +129,9 @@ class VoiceCalculatorViewModel: ObservableObject {
     private var currentOperatorSegmentIndex = 0
     private var lowConfidenceSegmentIndex = 0
 
-    private var lastSegmentNo = 0
-    private var lowConfidentSegmentTexts = [String]()
     private var currentNumber = ""
     private var currentOperator = ""
     
-    private var removeCountOnNextRecognition = 0
     private var elementEntryCount = 0
 
     func startListening() {
@@ -156,16 +153,6 @@ class VoiceCalculatorViewModel: ObservableObject {
                     print("Error: \(error!.localizedDescription)")
                     return
                 }
-                
-//                for segment in lowConfidentSegmentTexts {
-//                    for text in segment{
-//                        self.calViewModel.buttonPressed = .other(.delete)
-//                    }
-//                }
-//                
-//                (confidentSegmentNo..<lastSegmentNo).forEach { i in
-//                    self.deleteEntries(at: IndexSet(self.confidentSegmentNo..<self.lastSegmentNo))
-//                }
                 
                 for _ in 0..<elementEntryCount{
                     calViewModel.buttonPressed = .other(.delete)
@@ -221,14 +208,17 @@ class VoiceCalculatorViewModel: ObservableObject {
                 
                 elementEntryCount = calViewModel.expressionElements.count - elementCount
                 elementEntryCount += (calViewModel.expressionElements.last?.count ?? 0) - lastDigitElementCount
+                elementEntryCount = elementEntryCount < 0 ? 0 : elementEntryCount
+                
                 lowConfidenceSegmentIndex = segments.count - LOW_CONFIDENT_SEGMENT_NO
                 lowConfidenceSegmentIndex = lowConfidenceSegmentIndex < 0 ? 0 : lowConfidenceSegmentIndex
-                lastSegmentNo = segments.count
+                
                 print("lowConfidenceSegmentIndex: \(lowConfidenceSegmentIndex) elementEntryCount: \(elementEntryCount)")
 
                 DispatchQueue.main.async {
                     
                     self.transcribedText = self.calViewModel.expressionText
+                    self.currentResult = self.calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
 //                    self.processTranscription(self.transcribedText)
                     
 //                    print("transcribed text: \(self.transcribedText)")
