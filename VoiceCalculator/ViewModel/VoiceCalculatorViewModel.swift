@@ -159,9 +159,13 @@ class VoiceCalculatorViewModel: ObservableObject {
                     }
                 }
                 
+                entries.removeAll()
+                entries = calViewModel.expressionElements.map({
+                    CalcEntry(expression: $0, result: self.calViewModel.displayedValue, timestamp: Date())
+                })
+                
                 DispatchQueue.main.async {
-                    self.transcribedText = self.calViewModel.expressionText
-                    self.currentResult = self.calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
+                    self.transcribedText = self.calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay)
                 }
 
             }
