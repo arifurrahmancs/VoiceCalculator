@@ -33,8 +33,8 @@ class Evaluator: NSObject {
         let opMap: [(String, String)] = [
             ("plus", "+"), ("add", "+"), ("and", "+"),
             ("minus", "–"), ("subtract", "–"), ("take away", "–"),("less", "–"),("-", "–"),
-            ("times", "*"),("into", "*"), ("multiplied by", "*"), ("multiply", "*"), ("x", "*"),
-            ("divided by", "/"), ("divide by", "/"), ("over", "/"), ("divide", "/"),("divided", "/"),
+            ("times", "x"),("into", "x"), ("multiplied by", "x"), ("multiply", "x"), ("*", "x"),
+            ("divided by", "÷"), ("divide by", "÷"), ("over", "÷"), ("divide", "÷"),("divided", "÷"),
             ("modulo", "%"), ("mod", "%"), ("percent", "%"),
             ("point", "."), ("dot", "."),
         ]

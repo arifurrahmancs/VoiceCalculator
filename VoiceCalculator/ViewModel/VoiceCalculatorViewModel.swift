@@ -113,14 +113,14 @@ class VoiceCalculatorViewModel: ObservableObject {
     }
 
     func expressionTextDidChanged() -> Void {
-        print("\(calViewModel.expressionAttributedString)")
+        
     }
     
     func displayValueDidChanged() -> Void {
         if !calViewModel.shouldShowResult || !GROUP_USERDEFAULTS.bool(forKey: REAL_TIME_RESULT){
         }else{
         }
-        print("\(calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay))")
+        print("Result: \(calViewModel.displayedValue.toSimpleNumericString(for: .fullDisplay))")
 
     }
 
@@ -149,19 +149,13 @@ class VoiceCalculatorViewModel: ObservableObject {
                 
                 calViewModel.goToZero()
                 
-                let segments = result.bestTranscription.segments
+                let fullText = result.bestTranscription.formattedString
 
-                for segment in segments {
-                    let text = segment.substring
-                    let mathText = evaluator.normalizeText(text)
-                    
-                    if mathText.isEmpty == false{
-                        
-                        for key in mathText{
-                            if let button = CalButton.generate(with: String(key)){
-                                calViewModel.buttonPressed = button
-                            }
-                        }
+                let mathText = evaluator.normalizeText(fullText)
+                
+                for key in mathText{
+                    if let button = CalButton.generate(with: String(key)){
+                        calViewModel.buttonPressed = button
                     }
                 }
                 
